@@ -1,0 +1,124 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat .claude/learnings/general.md 2>/dev/null || true",
+            "description": "Inject general learnings into context at session start"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[PostToolUse] If this was a write op, ensure reviewer is invoked before marking work complete.'",
+            "description": "Remind chain not to skip review after tool use"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[Stop] Session ending. Non-trivial task without retrospective-coach = log: RETROSPECTIVE SKIPPED - reason required.'",
+            "description": "Enforce retrospective at session end"
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '=== Re-injecting learnings after compaction ===' && cat .claude/learnings/general.md 2>/dev/null || true",
+            "description": "Re-inject learnings after context compaction to prevent amnesia"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "specialist-frontend",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: specialist-frontend] Append new patterns to .claude/learnings/frontend.md'",
+            "description": "Prompt frontend specialist to log learnings"
+          }
+        ]
+      },
+      {
+        "matcher": "specialist-database",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: specialist-database] Append new patterns to .claude/learnings/database.md'",
+            "description": "Prompt database specialist to log learnings"
+          }
+        ]
+      },
+      {
+        "matcher": "specialist-backend",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: specialist-backend] Append new patterns to .claude/learnings/backend.md'",
+            "description": "Prompt backend specialist to log learnings"
+          }
+        ]
+      },
+      {
+        "matcher": "specialist-testing",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: specialist-testing] Append new patterns to .claude/learnings/testing.md'",
+            "description": "Prompt testing specialist to log learnings"
+          }
+        ]
+      },
+      {
+        "matcher": "builder",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: builder] Builder done. Invoke reviewer before marking complete.'",
+            "description": "Enforce reviewer invocation after builder stops"
+          }
+        ]
+      },
+      {
+        "matcher": "critical-thinker",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: critical-thinker] Check verdict: APPROVE / APPROVE WITH CONDITIONS / BLOCK. Do not invoke builder on BLOCK.'",
+            "description": "Reinforce critic verdict handling"
+          }
+        ]
+      },
+      {
+        "matcher": "reviewer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SubagentStop: reviewer] Check verdict: PASS / PASS WITH NOTES / FAIL. Do not proceed to retrospective on FAIL.'",
+            "description": "Reinforce reviewer verdict handling"
+          }
+        ]
+      }
+    ]
+  }
+}
